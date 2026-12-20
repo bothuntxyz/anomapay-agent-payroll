@@ -118,6 +118,7 @@ footer{color:var(--mut);margin-top:70px;padding-top:26px;border-top:1px solid va
  <p>The operator reviews the batch above before anything settles. Approval is explicit, never automatic.</p>
  <label><input type="checkbox" id="ack"> <span>I reviewed the roster, amounts, caps and the simulated-settlement label. Approve this batch.</span></label>
  <button id="approve" disabled>Approve batch</button>
+ <p class="sub" id="approve-hint" style="margin:10px 0 0">Tick the review box above first — then this button turns on.</p>
  <div id="settlement" class="hidden" style="margin-top:16px"></div>
 </div>
 
@@ -146,7 +147,7 @@ footer{color:var(--mut);margin-top:70px;padding-top:26px;border-top:1px solid va
 </div>
 </div>
 
-<footer>Built with LLM assistance, as the track welcomes. No live funds touched. No fake transaction hashes, ever. A receipt proves payer commitment and inclusion, not that funds moved, unless a real settlement reference is disclosed in it.</footer>
+<footer>Built with LLM assistance, as the track welcomes. No live funds touched. No fake transaction hashes, ever. A receipt proves payer commitment and inclusion, not that funds moved, unless a real settlement reference is disclosed in it.<br><br><a href="https://github.com/bothuntxyz/anomapay-agent-payroll" style="color:var(--lime)">Source on GitHub</a> · <a href="https://bothuntxyz.github.io/anomapay-agent-payroll/" style="color:var(--lime)">Live demo</a></footer>
 </main>
 ${embedded}
 <script>
@@ -164,12 +165,12 @@ load().then(d=>{
   Object.entries(d.preflight.perAgent).map(([k,v])=>'<li>'+k+': '+fmt(v)+' of 25.00 USDC cap</li>').join('')+'</ul>';
  document.getElementById('blocked').innerHTML='<p class="bad"><b>BLOCKED</b></p><ul>'+d.blockedDemo.errors.map(e=>'<li>'+e+'</li>').join('')+'</ul>';
  const ack=document.getElementById('ack'),btn=document.getElementById('approve');
- ack.onchange=()=>btn.disabled=!ack.checked;
+ ack.onchange=()=>{btn.disabled=!ack.checked;document.getElementById('approve-hint').textContent=ack.checked?'Ready — click Approve batch.':'Tick the review box above first — then this button turns on.';};
  btn.onclick=()=>{
   btn.disabled=true;ack.disabled=true;
   const s=document.getElementById('settlement');s.classList.remove('hidden');
   s.innerHTML='<div class="banner"><b>'+d.settlement.banner+'</b><br>Would call: '+d.settlement.wouldCall+'<br>Receivers: '+d.settlement.receivers+' · Total: '+fmt(d.settlement.total)+'</div>';
-  document.getElementById('after').classList.remove('hidden');
+  document.getElementById('after').classList.remove('hidden');showReveals();
   const r=d.receipts[2];
   const show=(amt,verdict)=>{document.getElementById('receipt').innerHTML=
    '<table><tr><th>Field</th><th>agent-2 receipt</th></tr>'+
@@ -189,7 +190,11 @@ load().then(d=>{
    '<p>All '+d.receipts.length+' receipts under one Merkle root, total '+fmt(d.audit.total)+' matches the manifest. Receipt privacy check: '+
    d.receiptPrivacy.map(x=>x.agent+' leaks others: '+(x.containsOtherAmounts?'YES':'no')).join(' · ')+'</p>';
  };
-const io=new IntersectionObserver(es=>es.forEach((e,i)=>{if(e.isIntersecting){e.target.style.transitionDelay=(i%4*70)+'ms';e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('h2,.card,.banner,.judge,table').forEach(el=>{el.classList.add('reveal');io.observe(el)});
+const revealEls=[...document.querySelectorAll('h2,.card,.banner,.judge,table')];
+const showReveals=()=>revealEls.forEach(el=>{if(el.getBoundingClientRect().top<innerHeight*1.05)el.classList.add('in')});
+const io=new IntersectionObserver(es=>es.forEach((e,i)=>{if(e.isIntersecting){e.target.style.transitionDelay=(i%4*70)+'ms';e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:0,rootMargin:'0px 0px 10% 0px'});
+revealEls.forEach(el=>{el.classList.add('reveal');io.observe(el)});
+addEventListener('scroll',showReveals,{passive:true});addEventListener('resize',showReveals);showReveals();
 }).catch(e=>{document.getElementById('roster').textContent='demo failed to load: '+e.message});
 </script></body></html>`;
 }
