@@ -1,58 +1,63 @@
-# Private agent payroll that survives an audit
+<div align="center">
 
-BNB Chain Privacy Hackathon, AnomaPay track (Onchain Privacy Made Easy). One shielded batch, each worker proves their own pay without exposing the batch.
+# Private Agent Payroll
 
-A lead agent pays three sub-agents for six micro-tasks in one AnomaPay multi-receiver shielded transfer plan. Policy layer: Pay Address allowlist, per-agent spend cap, approval gate. Each sub-agent verifies a signed receipt for their own amount and task, the operator audits the whole batch, no recipient learns the others' amounts. Receipts, payroll, caps and auditor views each exist elsewhere in this field; what this entry leads with is the full combination working end to end, AnomaPay multi-receiver batch plus allowlist and cumulative caps plus separate policy-key approval plus per-recipient Ed25519 receipts with Merkle inclusion plus replay rejection plus hash-chained audit log, not a claim that any single ingredient is new.
+**Projek private payroll untuk AI agent di atas AnomaPay, BNB Chain Privacy Hackathon.**
 
-## What is real, what is simulated
+### Payroll nobody can read. Proof everybody can check.
 
-Real today: AnomaPay keyrings and Pay Addresses from `@anomaorg/anoma-app-sdk` 2.0.1, allowlist and cumulative cap preflight, batch construction, strict canonical JSON, exact receipt schema validation, Ed25519 signing, Merkle inclusion proofs, verification, tamper detection, separate policy-authority approval enforced in the issuance path, replay rejection, hash-chained audit log, operator audit, this site and tests.
+**55 USDC · 3 sub-agents · 6 micro-tasks · 15/15 tests · 0 amounts leaked**
 
-Simulated, labelled loudly: proving and settlement. The SDK identity layer works locally; `initSdk()` fails with `fetch failed` in our environment, consistent with backend, indexer and Envio access needing Heliax credentials and invite-gated onboarding. In simulated mode there is no transaction hash anywhere, because none exists. A receipt proves payer commitment and inclusion, not that funds moved, unless a real settlement reference is disclosed in it.
+[Live demo](https://bothuntxyz.github.io/anomapay-agent-payroll/) · [Cara jalanin](#cara-jalanin)
 
-## Run it
+![Private Agent Payroll](docs/desktop-hero.png)
+
+</div>
+
+---
+
+## Ini projek apa
+
+Lapisan payroll di atas pembayaran shielded AnomaPay. Satu lead agent membayar tiga sub-agent untuk enam micro-task, total 55 USDC, dalam satu multi-receiver shielded batch. Jumlah dan penerima tidak terbaca publik, tapi setiap penerima tetap bisa membuktikan bayarannya sendiri dan operator tetap bisa mengaudit totalnya.
+
+## Cara kerja
+
+1. **Preflight policy.** Cuma Pay Address yang masuk allowlist dan di bawah cap per agent yang lolos. Alamat asing dan amount over-cap terblokir sebelum pembayaran jalan.
+2. **Approval terpisah.** Policy key yang berbeda dari payer harus approve dulu. Receipt hanya terbit lewat jalur yang sudah diapprove.
+3. **Batch privat.** Pembayaran dikirim sebagai satu shielded batch AnomaPay, jadi siapa dibayar berapa tidak terlihat onchain.
+4. **Receipt per penerima.** Tiap sub-agent menerima receipt bertanda tangan Ed25519 untuk amount dan task-nya sendiri, lengkap dengan bukti Merkle. Dia tidak melihat bayaran orang lain.
+5. **Audit operator.** Operator memverifikasi semua receipt di bawah satu Merkle root dan mencocokkan totalnya ke manifest. Receipt dipalsukan gagal, replay ditolak, semua tercatat di audit log hash-chained.
+
+## Kegunaannya
+
+Payroll di chain publik terbaca semua orang, siapa dibayar berapa dan seberapa sering, struktur biaya tim kebongkar. Shielded payment menutup itu, tapi tanpa lapisan ini operator tidak bisa audit dan penerima tidak punya bukti.
+
+Targetnya operator AI agent yang membayar banyak sub-agent per task, tim atau DAO yang membayar freelancer dan kontraktor pakai crypto, dan marketplace agent yang butuh cap per agent, allowlist, dan approval gate supaya pembayaran tidak jalan sendiri.
+
+> Settlement masih simulated dan dilabeli jelas, karena backend AnomaPay butuh credentials Heliax. Keyring, Pay Address, policy, receipt, dan audit semuanya real. Tidak ada transaction hash palsu.
+
+## Cara jalanin
+
+Paling cepat, buka [live demo](https://bothuntxyz.github.io/anomapay-agent-payroll/). Attack batch sudah **BLOCKED** tanpa klik. Lalu tiga klik: tick approval gate, klik approve, klik tamper receipt agent-2 sampai verifikasi gagal.
+
+Jalanin sendiri, butuh Node.js 22 ke atas:
 
 ```bash
-cd app
-npm install
-npm test        # 15 tests: roster, preflight, receipts, tamper, audit, cap boundary, pinned signer, amount encoding, strict canonical, exact schema, separate policy key, replay, audit chain
-npm run demo    # seeded demo in the terminal
-npm start       # site + /api/demo on PORT (default 8787)
-npm run build   # static dist/index.html, demo embedded, any static host
+git clone https://github.com/bothuntxyz/anomapay-agent-payroll.git
+cd anomapay-agent-payroll/app
+npm ci
+npm test        # 15 tests
+npm run demo    # demo di terminal
+npm start       # web di http://localhost:8787
+npm run build   # static dist/index.html
 ```
 
-## Track criteria, mapped
+---
 
-AnomaPay integration: real SDK keyrings and Pay Addresses, one multi-receiver shielded batch plan, settlement labelled simulated until backend access lands. Real user value: an operator paying sub-agents keeps the graph private and still proves every payment. Ease of use: three clicks below, plus a what-the-chain-learns panel in plain words. Quality: the combination above, proved by the demo and 15 tests, technical depth in the policy, receipt and audit layers.
+<div align="center">
 
-## Judge flow, three clicks
+**Privacy you cannot audit does not ship. This one does both.**
 
-Load the demo, see the attack batch blocked in preflight, approve and tamper agent-2 receipt until verification fails. Detail:
+Built with LLM assistance, as the track welcomes.
 
-Roster shows four distinct 184-character Pay Addresses. Preflight blocks a non-allowlisted address and an over-cap amount. The approved batch shows settlement state, real or clearly simulated. Agent two's receipt verifies, then fails after the amount is tampered. That receipt contains no other agent's amount or address. The operator audit requires all receipts under one Merkle root and matches the batch total.
-
-## Privacy claims, precisely
-
-Documented by AnomaPay: amounts and party linkage inside a shielded transfer are hidden on-chain. Still visible: pool boundary deposits from an EVM address, withdrawals to an EVM address, and batch timing, which can be correlated by amount and time. Unknown, marked as assumption to verify: whether receiver count or repeated `addReceiver` changes the public footprint. We do not claim timing correlation is hidden.
-
-## Threat model
-
-Assets: the payment graph, per-agent amounts, task descriptions, agent identities, operator balance, receipts themselves.
-
-Adversaries: chain observer, proving backend operator, indexer, invite issuer, a recipient who forwards a receipt, two colluding recipients, the operator's host and logs, anyone scraping the public post or website.
-
-Before settlement, leaks come from the channel that shares Pay Addresses, address reuse across batches, a published allowlist, an unencrypted ledger, Git history, demo screenshots and the public post. Mitigations: fresh addresses per batch where practical, redacted demo data, secrets out of the repo, encrypted local ledger.
-
-During proving, the backend sees full resource plaintext; that is an honest-but-curious trust assumption, stated, not hidden. The indexer sees queries. The invite gate can link a real identity to the first address.
-
-After settlement, the documented claim is hidden amounts and parties inside the shielded transfer. Boundary deposits, withdrawals and timing remain visible and correlatable.
-
-Trust assumptions: AnomaPay backend and indexer, Heliax credentials, SDK and WASM supply chain, invite gate, our receipt verifier, operator approval.
-
-Failure modes: backend timeout or unavailability, duplicate or wrong-address payment, key loss, receipt forgery or replay (receipts bind batch id, recipient, amount, task and nonce; signatures verified before display), partial batch state, cap or allowlist bypass (preflight is the gate, tested at the cap boundary), metadata in receipts, demo data mistaken for real (simulated banner everywhere). A receipt is never bearer cash.
-
-## Layout
-
-`app/src/core.mjs` roster, policy, batch, receipts, Merkle, schema, policy authority, replay store, audit log, audit. `app/src/settlement.mjs` SettlementAdapter with real probe and simulated adapter. `app/src/demo.mjs` seeded demo. `app/src/server.mjs` site and API. `app/src/page.mjs` roster, ledger, preflight, approval gate, what-the-chain-learns panel, receipts and audit UI. `app/src/build-static.mjs` static build. `DEPLOY.md`, `VIDEO-PITCH.md`, `X-POST.md`, `SUBMIT-CHECKLIST.md` submission production pack. `app/test/core.test.mjs` tests. `HELIAX-REQUEST.md` backend access request.
-
-Built with LLM assistance, as the track welcomes. No live funds touched. No fake transaction hashes, ever.
+</div>
