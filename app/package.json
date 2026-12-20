@@ -1,0 +1,28 @@
+{
+  "name": "anomapay-agent-payroll",
+  "version": "0.1.0",
+  "description": "Private agent payroll that survives an audit \u2014 AnomaPay selective-disclosure receipts",
+  "main": "src/server.mjs",
+  "scripts": {
+    "test": "node --test test/core.test.mjs",
+    "demo": "node src/demo.mjs",
+    "start": "node src/server.mjs",
+    "build": "node src/build-static.mjs"
+  },
+  "keywords": [
+    "anomapay",
+    "privacy",
+    "shielded-payments",
+    "ai-agents",
+    "bnb-chain"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@anomaorg/anoma-app-sdk": "^2.0.1"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  }
+}
