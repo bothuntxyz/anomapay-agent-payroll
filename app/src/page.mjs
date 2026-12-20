@@ -48,7 +48,14 @@ button:hover:not(:disabled){transform:translateY(-2px)}button:active:not(:disabl
 button:disabled{background:#223128;color:var(--mut);cursor:not-allowed;box-shadow:none}
 button.ghost{background:transparent;border:1px solid rgba(255,138,122,.6);color:var(--bad);font-weight:700;padding:10px 20px;font-size:.92rem;box-shadow:none}
 label{display:flex;gap:12px;align-items:flex-start;margin:16px 0;cursor:pointer}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--lime);flex:none;margin-top:2px}
+input[type=checkbox]{width:28px;height:28px;accent-color:var(--lime);flex:none;margin-top:2px}
+.review-toggle{display:flex;align-items:center;gap:16px;min-height:96px;padding:22px;margin:18px 0;border:2px solid rgba(200,241,105,.45);border-radius:18px;background:rgba(200,241,105,.07);font-size:1.08rem;font-weight:700;line-height:1.45;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+.review-toggle:active{transform:scale(.99);background:rgba(200,241,105,.16)}
+.review-toggle:has(input:checked){border-color:var(--lime);background:rgba(200,241,105,.18)}
+.review-toggle input{width:34px;height:34px;pointer-events:none}
+#approve{display:block;width:100%;min-height:64px;font-size:1.12rem;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#tamper{min-height:56px;touch-action:manipulation}
+@media(max-width:820px){#tamper{width:100%}.review-toggle{padding:20px 18px}}
 .hidden{display:none}
 .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.75rem;color:var(--teal);letter-spacing:.1em;text-transform:uppercase;vertical-align:middle}
 footer{color:var(--mut);margin-top:70px;padding-top:26px;border-top:1px solid var(--line);font-size:.92rem}
@@ -116,9 +123,9 @@ footer{color:var(--mut);margin-top:70px;padding-top:26px;border-top:1px solid va
 <h2><span class="no">05</span>Approval gate</h2>
 <div class="card">
  <p>The operator reviews the batch above before anything settles. Approval is explicit, never automatic.</p>
- <label><input type="checkbox" id="ack"> <span>I reviewed the roster, amounts, caps and the simulated-settlement label. Approve this batch.</span></label>
- <button id="approve" disabled>Approve batch</button>
- <p class="sub" id="approve-hint" style="margin:10px 0 0">Tick the review box above first — then this button turns on.</p>
+ <label class="review-toggle" id="review-toggle"><input type="checkbox" id="ack"> <span>Tap here — I reviewed the roster, amounts, caps and the simulated-settlement label.</span></label>
+ <button id="approve" type="button">Approve batch</button>
+ <p class="sub" id="approve-hint" style="margin:10px 0 0">Tap the big review card above, then tap Approve batch.</p>
  <div id="settlement" class="hidden" style="margin-top:16px"></div>
 </div>
 
@@ -165,8 +172,9 @@ load().then(d=>{
   Object.entries(d.preflight.perAgent).map(([k,v])=>'<li>'+k+': '+fmt(v)+' of 25.00 USDC cap</li>').join('')+'</ul>';
  document.getElementById('blocked').innerHTML='<p class="bad"><b>BLOCKED</b></p><ul>'+d.blockedDemo.errors.map(e=>'<li>'+e+'</li>').join('')+'</ul>';
  const ack=document.getElementById('ack'),btn=document.getElementById('approve');
- ack.onchange=()=>{btn.disabled=!ack.checked;document.getElementById('approve-hint').textContent=ack.checked?'Ready — click Approve batch.':'Tick the review box above first — then this button turns on.';};
+ ack.onchange=()=>{document.getElementById('approve-hint').textContent=ack.checked?'Ready — tap Approve batch below.':'Tap the big review card above, then tap Approve batch.';};
  btn.onclick=()=>{
+  if(!ack.checked){ack.checked=true;ack.dispatchEvent(new Event('change'));document.getElementById('approve-hint').textContent='Review ticked for you — tap Approve batch once more to confirm.';document.getElementById('review-toggle').scrollIntoView({behavior:'smooth',block:'center'});return;}
   btn.disabled=true;ack.disabled=true;
   const s=document.getElementById('settlement');s.classList.remove('hidden');
   s.innerHTML='<div class="banner"><b>'+d.settlement.banner+'</b><br>Would call: '+d.settlement.wouldCall+'<br>Receivers: '+d.settlement.receivers+' · Total: '+fmt(d.settlement.total)+'</div>';
