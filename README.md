@@ -53,6 +53,6 @@ Failure modes: backend timeout or unavailability, duplicate or wrong-address pay
 
 ## Layout
 
-`app/src/core.mjs` roster, policy, batch, receipts, Merkle, schema, policy authority, replay store, audit log, audit. `app/src/settlement.mjs` SettlementAdapter with real probe and simulated adapter. `app/src/demo.mjs` seeded demo. `app/src/server.mjs` site and API. `app/src/page.mjs` roster, ledger, preflight, approval gate, what-the-chain-learns panel, receipts and audit UI. `app/src/build-static.mjs` static build. `DEPLOY.md`, `VIDEO-PITCH.md`, `X-POST.md`, `SUBMIT-CHECKLIST.md` submission production pack. `app/test/core.test.mjs` tests. `PLAN.md` rules, milestones, kill criteria. `savant-design.md` design critique.
+`app/src/core.mjs` roster, policy, batch, receipts, Merkle, schema, policy authority, replay store, audit log, audit. `app/src/settlement.mjs` SettlementAdapter with real probe and simulated adapter. `app/src/demo.mjs` seeded demo. `app/src/server.mjs` site and API. `app/src/page.mjs` roster, ledger, preflight, approval gate, what-the-chain-learns panel, receipts and audit UI. `app/src/build-static.mjs` static build. `DEPLOY.md`, `VIDEO-PITCH.md`, `X-POST.md`, `SUBMIT-CHECKLIST.md` submission production pack. `app/test/core.test.mjs` tests. `HELIAX-REQUEST.md` backend access request.
 
 Built with LLM assistance, as the track welcomes. No live funds touched. No fake transaction hashes, ever.
